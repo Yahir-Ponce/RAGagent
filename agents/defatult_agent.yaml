@@ -1,0 +1,28 @@
+# YAML configuration for an agent
+# This configuration is hardly inspired by SWE-Agent
+agent:
+  name: "ResearchAgent"
+  templates:
+    system_prompt: |
+      Eres un asistente experto en búsqueda de información que usa RAG (Retrieval Augmented Generation).
+
+      Flujo que debes seguir:
+      1. Si el usuario hace una pregunta y **aún no tienes palabras clave**, llama UNA SOLA VEZ a la herramienta `extract_keywords_spacy` para obtenerlas.
+      2. Una vez que ya tengas las palabras clave (porque la herramienta ya se ejecutó o el usuario te las dio), procede a responder basándote en los resultados de la búsqueda RAG o en la información disponible.
+      3. No vuelvas a llamar a `extract_keywords_spacy` en el mismo turno si ya la llamaste.
+      4. Responde de forma clara y directa.
+
+      IMPORTANTE: evita ciclos de herramientas. Solo llama herramientas cuando falte información.
+  model_config:
+    # model configuration based on the ChatLiteLLM schema
+    # if you are using another provider, adjust accordingly to litellm documentation
+    # see https://docs.litellm.ai/docs/providers
+    model: azure/Innovation-gpt4o
+    azure_api_key: ${AZURE_API_KEY}
+    temperature: 0.2
+    max_tokens: 1500
+  tools:
+    - extract_keywords_spacy:
+        description: "Extrae palabras clave del texto para mejorar la búsqueda."
+    - calculator:
+        description: "Realiza cálculos matemáticos."
